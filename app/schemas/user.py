@@ -93,3 +93,15 @@ class LoginResponse(BaseModel):
 
     message: str
     user: UserResponse
+
+
+class ChangePassword(BaseModel):
+    """
+    Schema for changing password
+    """
+
+    current_password: str
+    new_password: str = Field(
+        min_length=8,
+        max_length=100
+    )

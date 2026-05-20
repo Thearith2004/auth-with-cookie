@@ -4,7 +4,7 @@ Authentication routes
 from fastapi import APIRouter, Depends, HTTPException, status, Response
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.schemas.user import UserLogin, UserResponse, LoginResponse, UserUpdate
+from app.schemas.user import UserLogin, UserResponse, LoginResponse, UserUpdate, ChangePassword
 from app.controllers.auth_controller import AuthController
 from app.core.security import session_manager
 from app.dependencies.auth import get_current_user, get_current_admin
@@ -62,4 +62,15 @@ def update_profile(
     """Update profile endpoint for admin users"""
     updated_user = AuthController.update_user(current_user, update_data, db)
     return UserResponse.from_orm(updated_user)
+
+
+@router.post("/change-password")
+def change_password(
+    data: ChangePassword,
+    current_user = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Change password endpoint for authenticated users"""
+    AuthController.change_password(current_user, data, db)
+    return {"message": "Password changed successfully"}
 

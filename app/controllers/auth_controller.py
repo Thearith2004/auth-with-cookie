@@ -4,7 +4,7 @@ Authentication controller with business logic
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 from app.models.user import User
-from app.schemas.user import UserLogin, UserResponse, UserUpdate
+from app.schemas.user import UserLogin, UserResponse, UserUpdate, ChangePassword
 from app.core.security import get_password_hash, verify_password
 
 
@@ -61,3 +61,24 @@ class AuthController:
         db.commit()
         db.refresh(user)
         return user
+
+    @staticmethod
+    def change_password(user: User, data: ChangePassword, db: Session):
+        """Change user password after verifying current password"""
+        # Verify current password
+        if not verify_password(data.current_password, user.hashed_password):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Incorrect current password"
+            )
+        
+        # Verify new password is not the same as current
+        if verify_password(data.new_password, user.hashed_password):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="New password cannot be the same as current password"
+            )
+
+        # Update password
+        user.hashed_password = get_password_hash(data.new_password)
+        db.commit()

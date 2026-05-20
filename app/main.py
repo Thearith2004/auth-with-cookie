@@ -13,6 +13,9 @@ from app.database import create_tables
 from app.routes.auth import (
     router as auth_router
 )
+from app.routes.category import (
+    router as category_router
+)
 
 
 app = FastAPI(
@@ -48,6 +51,7 @@ def startup():
 
 
 app.include_router(auth_router)
+app.include_router(category_router)
 
 
 @app.get("/", tags=["root"])
