@@ -31,10 +31,18 @@ install:
 	@echo "✓ Dependencies installed"
 
 verify:
-	python verify_setup.py
+	python3 verify_setup.py
 
 seed:
-	python seed.py
+	python3 seed.py
+
+migrate-fresh:
+	docker compose down -v
+	docker compose up -d
+	@echo "⏳ Waiting for DB to be ready..."
+	@sleep 3
+	python3 seed.py
+	@echo "✓ Fresh migration + seed done"
 
 dev:
 	uvicorn app.main:app --reload
@@ -50,6 +58,7 @@ test-verbose:
 
 clean:
 	rm -f test.db
+	docker compose down -v 2>/dev/null || true
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
 	find . -type f -name "*.pyc" -delete
 	@echo "✓ Cleaned database and cache"
